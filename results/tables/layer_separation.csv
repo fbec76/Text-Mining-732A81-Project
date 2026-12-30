@@ -1,0 +1,13 @@
+domain,scorer,paper vs pop rank-biserial,p,pop n,paper n
+astronomy,A,0.436,0.0,698,791
+astronomy,B,0.463,0.0,698,791
+astronomy,C,0.382,0.0,698,791
+biology,A,0.655,0.0,800,798
+biology,B,0.157,0.0,800,798
+biology,C,0.327,0.0,800,798
+chemistry,A,0.467,0.0,245,790
+chemistry,B,0.243,0.0,245,790
+chemistry,C,0.448,0.0,245,790
+physics,A,0.128,0.0001,508,773
+physics,B,0.188,0.0,508,773
+physics,C,0.37,0.0,508,773

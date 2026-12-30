@@ -1,0 +1,230 @@
+\documentclass[11pt]{article}
+
+% ACL style
+\usepackage[preprint]{acl}
+
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{adjustbox}
+\usepackage{float}
+
+\title{Scoring Lexical Difficulty of Scientific Terms across\\
+Pop-Science, Textbooks and Research Papers}
+
+\author{Finn Beckmann \\
+\texttt{finbe486@student.liu.se} \\
+  Linköping University, Sweden \\
+  \texttt{https://github.com/fbec76/Text-Mining-732A81-Project}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+I study whether text statistics can rank single scientific terms by difficulty without hand-labeled terms, and whether the lexical difficulty of research abstracts has changed over two decades. The corpus covers astronomy, biology, chemistry and physics in three layers: Phys.org headlines with summaries, OpenStax textbooks and arXiv abstracts, with news and abstracts sampled for 2007--2026. A term's difficulty is the equal-weighted sum of a layer score, based on the first layer containing the term and its rate ratio between papers and news, and a lexical percentile. Three lexical scorers are fitted to OneStopEnglish, a news corpus with three reading levels: an ordered logit on word length and rarity (S1), a ridge regression on TF-IDF features (S2) and a fine-tuned MiniLM classifier (S3). On held-out articles they order the three versions correctly in 63.2\%, 91.8\% and 94.7\% of cases. Glossary terms score significantly higher than ordinary terms under S1 and S3 in all four domains. The scorers agree only weakly ($\rho$ from 0.168 to 0.375), so they measure different properties of a term. I find no reliable change in the abstracts: two of twelve two-sided tests are significant, and none survives a Bonferroni correction.
+\end{abstract}
+
+\section{Introduction}
+
+A Phys.org article, a textbook section and a research abstract on the same topic differ in their vocabulary. Terms that appear mainly in the specialized layers are likely harder for a general reader. I study whether text statistics can rank single terms by difficulty without labeled terms, and whether the lexical difficulty of research abstracts has changed over two decades.
+
+Two earlier studies are close to these aims. \citet{shardlow2021lcp} organized a shared task on predicting the complexity of English words and multi-word expressions, with complexity ratings on a five-point scale as labels. I also score single words and short phrases, but without those ratings for scientific terms. \citet{plavensigray2017readability} applied readability formulas to 709,577 abstracts from 123 scientific journals, published between 1881 and 2015, and found that readability decreased steadily, which they link to a growing use of general scientific jargon. RQ3 asks a related question for a shorter and more recent period, trying to measure the difficulty of the terms in an abstract instead of the readability of its text.
+
+The research questions are:
+\begin{itemize}
+  \setlength{\itemsep}{0pt}
+  \setlength{\parsep}{0pt}
+  \setlength{\topsep}{2pt}
+  \item RQ1: Do the scorers rank glossary terms above ordinary terms, and glossary terms that first occur in later chapters above those that occur earlier?
+  \item RQ2: How strongly do the scorers agree on the ranking of terms?
+  \item RQ3: Did the lexical difficulty of research abstracts change between 2007--2011 and 2022--2026?
+\end{itemize}
+
+The only labels are the reading levels of OneStopEnglish, a corpus of news articles to which the scorers are fitted. Validation on scientific terms therefore relies on proxies.
+
+\section{Data}
+
+The study covers astronomy, biology, chemistry and physics, each in three layers (sample sizes in Table~\ref{tab:domains}). arXiv abstracts with fewer than 10\% English stopwords are dropped, as are texts shorter than 20 tokens (5 for Phys.org texts), and repeated texts are kept once.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{adjustbox}{max width=\textwidth,center}
+\input{tables/domains.tex}
+\end{adjustbox}
+\caption{Domains and sample sizes after filtering. Pop = Phys.org headlines with summaries, Paper = arXiv abstracts, Sections = textbook sections, Glossary = unique glossary terms, Inventory = terms in the domain's inventory.}
+\label{tab:domains}
+\end{table*}
+
+The pop-science layer consists of Phys.org items from the daily archive \citep{physorg_archive}, fetched with Requests and parsed with Beautiful Soup.\footnote{\url{https://requests.readthedocs.io} and \url{https://www.crummy.com/software/BeautifulSoup/}} A document is only the headline and the summary shown in the archive, about 41 tokens on average; I did not collect the full articles. For each year from 2007 to 2026, 40 archive days are drawn at random, giving 7,254 items. Items without a category label (1,496) or with a label outside the four domains are dropped, and at most 40 items per domain and year are drawn at random. Labels are broad before 2021 (such as Physics) and finer from 2021 on (such as Optics \& Photonics), and each domain's label set includes both.
+
+The textbook layer consists of the OpenStax books for the four domains \citep{openstax_astronomy,openstax_biology,openstax_chemistry,openstax_physics}. Each section is one text, and the books' glossaries supply 330, 2,307, 752 and 869 unique terms for astronomy, biology, chemistry and physics.
+
+The research layer consists of arXiv abstracts, retrieved through the DataCite API \citep{datacite_api}. For each domain and year, I retrieve the 200 records with the latest DataCite creation date and sample 40 of them at random. Astronomy uses the six astro-ph categories, chemistry physics.chem-ph and biology physics.bio-ph \citep{arxiv_taxonomy}. Physics is split into five groups with fixed sample sizes per year: optics 12, condensed matter 9, quantum 7, particle and nuclear 7 and general 5. This roughly matches the subfield mix of Phys.org physics items from 2021 on. A paper in two groups is kept once, which leaves nine physics years with 38 or 39 papers.
+
+OneStopEnglish \citep{vajjala2018onestop} contains 189 news articles, each written for elementary, intermediate and advanced readers. I remove typographic markers that differ by level: a literal header in the intermediate versions, apostrophe variants and non-ASCII characters. Each text is then cut to its first 260 words, the length of the shortest text, because word count alone orders 97.4\% of the uncut articles correctly.
+
+\section{Term extraction}
+
+Candidate terms are the noun chunks of each document, extracted with spaCy \citep{honnibal2017spacy} (en\_core\_web\_md). After leading determiners are removed, a chunk is kept if it has one to three lowercased tokens. Chunks with digits, acronyms or single-letter tokens are rejected, as are chunks made only of stoplist words (generic and textbook-structure words). A candidate enters the inventory if it occurs in at least three documents of its domain. Glossary terms are always included. Terms are matched and counted in a folded form (lowercase and singular, keeping only letters and word-internal hyphens or apostrophes), and a text that appears in two domains counts in the first. Of the 4,137 (astronomy), 6,763 (biology), 3,642 (chemistry) and 4,835 (physics) inventory terms, 4,131, 6,683, 3,602 and 4,816 occur in the documents and are scored.
+
+\section{Difficulty score}
+
+The difficulty of a term $t$ combines a layer score and a lexical percentile. The layer score has two parts. The first is the earliest layer in which the term occurs, ordered pop-science $<$ textbook $<$ paper and coded $R(t) \in \{0, 0.5, 1\}$. The second is the log-ratio of the term's rates in papers and pop-science, where the rate in layer $L$ is $r_L(t) = (c_L(t) + 0.5)/N_L$, with term count $c_L(t)$ and token count $N_L$. The $+0.5$ prevents a zero rate when a term is absent from a layer. With the logistic function $\sigma(x) = 1/(1+e^{-x})$, the layer score is
+\begin{equation*}
+s_{\mathrm{layer}}(t) = 0.5\,R(t) + 0.5\,\sigma\!\left(\log_2\frac{r_{\mathrm{paper}}(t)}{r_{\mathrm{pop}}(t)}\right).
+\end{equation*}
+The lexical score comes from one of the scorers in Section~\ref{sec:scorers} and is replaced by its percentile $s_{\mathrm{pct}}(t)$ within the domain, so that all scorers share one scale. The difficulty is
+\begin{equation*}
+d(t) = 0.5\, s_{\mathrm{layer}}(t) + 0.5\, s_{\mathrm{pct}}(t).
+\end{equation*}
+I fix the weights by design and do not estimate them. The news-versus-paper check and RQ3 use the lexical percentile alone, because the layer score is computed from the same layers that the check compares and does not vary with publication year.
+
+\section{Lexical scorers}
+\label{sec:scorers}
+
+All three scorers return a score in $[0,1]$, where higher values mean harder. For scoring terms, each is refitted on all 567 OneStopEnglish texts, and S3 comes from a single training run.
+
+S1 uses two standardized word features: mean token length and rare-word share, the share of tokens with a Zipf frequency below 3.5 in the wordfreq list \citep{speer2022wordfreq}. An ordered logistic regression (a cumulative logit model, \citealp{mccullagh1980ordinal}) is fitted with statsmodels \citep{seabold2010statsmodels}, and its latent predictor is passed through the logistic function. A term is described by the same two features, computed on its string.
+
+S2 represents each text by TF-IDF vectors with sublinear term frequency and a minimum document frequency of two \citep{salton1988tfidf}. A ridge regression \citep{hoerl1970ridge,pedregosa2011sklearn} predicts the level, coded 0, 1 and 2, with an $\ell_2$ penalty of 0.3, the value validation chose most often (Table~\ref{tab:penalty}). Each word receives its fitted coefficient, and a word outside the vocabulary receives a weight from a linear fit of weight on Zipf frequency. A term's raw score is the mean weight of its words, standardized with the mean and standard deviation of the coefficients and mapped through the logistic function.
+
+S3 fine-tunes the pretrained sentence model all-MiniLM-L6-v2 \citep{wang2020minilm,reimers2019sbert} for three-class classification with a cross-entropy loss, using PyTorch \citep{paszke2019pytorch} and Transformers \citep{wolf2020transformers}. It is trained for five epochs with AdamW \citep{loshchilov2019adamw}, weight decay 0.01, a learning rate of $3\cdot10^{-5}$ and batches of 16 texts truncated to 384 tokens. A term's score is its expected level under the predicted probabilities $p_0$, $p_1$ and $p_2$, that is $(p_1 + 2p_2)/2$.
+
+\section{Validation design}
+
+Model selection uses ten random splits of OneStopEnglish (60\% training, 20\% validation, 20\% test), grouped by article so that the three versions of an article always share a split. Besides S1, S2 and S3, the grid contains Naive Bayes, TF-IDF with logistic regression and two models on frozen MiniLM embeddings, with sentence length and random scores as references. S3 is evaluated on five of the splits. The criterion is exact ordering, the share of articles whose three versions are in the right order (one in six by chance). Each configuration, and for S3 the training epoch, is chosen on the validation split; test scores play no part in the selection.
+
+Shared content between related texts can distort test scores \citep{lones2021pitfalls}. I therefore compare a one-nearest-neighbor classifier (TF-IDF cosine similarity, \citealp{cover1967nearest}) under random and article-grouped splits.
+
+Three checks on the terms need no hand labels. For the first two, a random baseline replaces the lexical score by uniform random numbers.
+\begin{enumerate}
+  \setlength{\itemsep}{0pt}
+  \setlength{\parsep}{0pt}
+  \setlength{\topsep}{2pt}
+  \item Glossary check: glossary terms are compared with ordinary terms from the same books, matched on book count in five quantile bins, with a one-sided Mann--Whitney $U$ test \citep{mann1947test}. The effect is the rank-biserial correlation $r = 2U/(n_1 n_2) - 1$ \citep{cureton1956rankbiserial}, the probability that a random member of the first group scores above one of the second, minus the probability of the reverse.
+  \item Textbook order: Spearman's rank correlation \citep{spearman1904} between the lexical score of a glossary term and the index of the first chapter in which it occurs (in biology, the first unit; front matter has index 0).
+  \item News vs paper: abstracts are compared with pop-science documents on the occurrence-weighted mean lexical percentile of their terms, with a one-sided Mann--Whitney test (papers greater than news).
+\end{enumerate}
+
+Agreement between two scorers is Spearman's correlation of their lexical scores over the terms of a domain.
+
+For RQ3, each abstract receives the same occurrence-weighted mean percentile. Within each domain and scorer, a two-sided Mann--Whitney test compares the 2022--2026 abstracts with the 2007--2011 abstracts. The 95\% interval is a percentile bootstrap \citep{efron1979bootstrap} with 1,000 resamples of each group. I call a change significant at $p < 0.05$. The p-values are not adjusted for the twelve tests, so I also compare them with the Bonferroni threshold $0.05/12 \approx 0.0042$.
+
+Data are handled with NumPy \citep{harris2020numpy} and pandas \citep{mckinney2010pandas}, tests and correlations are computed with SciPy \citep{virtanen2020scipy}, and figures are drawn with Matplotlib \citep{hunter2007matplotlib}.
+
+\section{Results}
+
+\subsection{Model selection}
+
+Table~\ref{tab:models} reports exact ordering on the test articles. S3 reaches 94.7\% $\pm$ 4.2, with a three-level accuracy of 0.689 (chance 0.33) and a macro-F1 of 0.667. S2 reaches 91.8\% $\pm$ 5.0. The gap of 2.9 points is smaller than the standard deviation of either model, and the two means rest on different numbers of splits, so these results do not separate S3 from S2. The candidates not used as scorers reach between 82.6\% and 91.8\%.
+
+S1 reaches 63.2\% $\pm$ 9.7. With fixed configurations, word length alone gives 61.8\%, rare-word share alone 50.3\% and both together 65.0\%, so on documents S1 draws mainly on word length. Sentence length, which S1 does not use, reaches 76.6\% $\pm$ 6.6, but a term has no sentences.
+
+Under random splits, 85.1\% $\pm$ 4.2 of test texts have another version of the same article in training. That version has a different level, so the nearest neighbor is usually wrong and accuracy falls to 0.072 $\pm$ 0.016. Under article-grouped splits it is 0.425 $\pm$ 0.026.
+
+\begin{table}[t]
+\centering
+\small
+\begin{adjustbox}{max width=\columnwidth,center}
+\input{tables/model_selection.tex}
+\end{adjustbox}
+\caption{Exact ordering: the share of OneStopEnglish test articles whose three versions are in the right order. Mean $\pm$ standard deviation over splits (five for S3, ten for the others).}
+\label{tab:models}
+\end{table}
+
+\subsection{Agreement between scorers}
+
+Figure~\ref{fig:agreement} shows the Spearman correlations $\rho$ between the scorers. All are positive and significant at $p < 0.001$, which is unsurprising with 3,602 to 6,683 terms per domain. The correlations themselves are weak: S1 against S3 ranges from 0.168 (chemistry) to 0.375 (biology), S1 against S2 from 0.174 to 0.240, and S2 against S3 from 0.182 to 0.209. Even the largest value means only about 14\% shared variance in the ranks. For S2, only 54\% (biology) to 70\% (astronomy) of the terms contain a word with a learned weight; all other words take the Zipf-based fallback.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/agreement.pdf}
+\caption{Spearman correlation $\rho$ between the lexical scores of the three scorers, per domain.}
+\label{fig:agreement}
+\end{figure}
+
+\subsection{Checks}
+
+Table~\ref{tab:checks} reports the three checks. Glossary terms score significantly higher than ordinary terms for S1 and S3 in all four domains ($r$ from 0.107 to 0.481, $p<0.001$), and S1 has the largest effect in every domain. For S2, the effect is significant everywhere except in astronomy ($r = 0.015$, $p = 0.37$). The random baseline has no significant effect ($|r| \leq 0.046$).
+
+For textbook order, S1 and S3 are significant in all four domains, and S2 in biology and physics. S3 has the highest correlation in every domain ($\rho$ from 0.192 to 0.340), though these values are weak to moderate. The random baseline is never significant.
+
+In the news-versus-paper check, all three scorers place papers significantly above pop-science in all four domains ($r$ from 0.128 to 0.655, $p < 0.001$). The largest effect belongs to S2 in astronomy, S1 in biology and chemistry, and S3 in physics.
+
+With $d(t)$ in place of the lexical score, glossary effects stay significant for S1 and S3 in all domains, while S2 becomes significant in astronomy ($r = 0.117$, $p = 0.005$) and loses chemistry ($r = 0.046$, $p = 0.066$). For textbook order, S3 stays significant in all domains, S1 loses biology ($\rho = 0.012$, $p = 0.58$), and S2 remains significant only in physics. The random baseline now has significant glossary effects in astronomy ($r = 0.152$) and biology ($r = 0.042$) and negative chapter correlations in biology and chemistry (both $\rho = -0.076$). Its lexical part is noise, so these effects come from the layer score, which helps in some domains and hurts in others.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\columnwidth,center}
+\input{tables/checks.tex}
+\end{adjustbox}
+\caption{Results of the three checks on the lexical scores: rank-biserial effects ($r$) and Spearman's $\rho$. Positive values mean the expected direction. $^{*}$ = significant at $p < 0.05$.}
+\label{tab:checks}
+\end{table}
+
+\subsection{Change over time}
+
+Figure~\ref{fig:shift} shows the change between early and late abstracts. Two of the twelve tests are significant, and both are increases: S1 in chemistry ($r = 0.119$, 95\% CI $[0.015, 0.231]$, $p = 0.040$) and S3 in physics ($r = 0.116$, 95\% CI $[-0.001, 0.233]$, $p = 0.049$). An effect of $r = 0.119$ means that a late abstract outscores an early one about 12 percentage points more often than the reverse. The physics result is borderline, since its bootstrap interval just includes zero. S3 in chemistry is close but not significant ($r = 0.108$, $p = 0.064$). No domain has a significant change for more than one scorer, and the signs agree across all three scorers only in physics. The smallest p-value, 0.040, is above the Bonferroni threshold of 0.0042, and about 0.6 false positives are expected from twelve tests if nothing changed. The Spearman correlation between score and publication year is at most 0.081 in absolute value.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/shift.pdf}
+\caption{Rank-biserial effect of the change between 2007--2011 and 2022--2026 abstracts, per domain and scorer, with 95\% bootstrap intervals. Filled markers show a significant change ($p < 0.05$).}
+\label{fig:shift}
+\end{figure}
+
+\section{Discussion}
+
+The scorers measure different things. S1 is built from word length and rare-word share, so it cannot separate a technical term from a long or infrequent word. S2 weights words by how strongly they signal advanced news text, and many scientific words only get a fallback weight from their Zipf frequency. S3 applies a pretrained language model to the term string. This would explain why the three rankings have little in common, although each passes most of the checks.
+
+The checks do not produce a single best scorer. S1 separates glossary terms best, S3 follows textbook order best, and the news-versus-paper check has no consistent winner. OneStopEnglish cannot settle the choice either, since it does not separate S3 from S2 and scores whole texts. I therefore do not name a main scorer. The checks are also only proxies: glossary membership and first chapter tell us that a term is technical but not how hard it is, and papers and news differ in topic as well as in difficulty.
+
+For RQ3, \citet{plavensigray2017readability} report a steady decrease in readability, while I find no reliable change. The two results do not necessarily conflict. I compare only about 200 abstracts per domain and period, cover two decades instead of more than a century, and score terms, not whole texts. A small change could go unnoticed in my sample.
+
+\section{Conclusion}
+
+For RQ1, S1 and S3 rank glossary terms above ordinary terms, and glossary terms from later chapters above earlier ones, in all four domains, although the chapter correlations are weak to moderate. S2 does so less consistently. For RQ2, the scorers agree only weakly ($\rho$ from 0.168 to 0.375), so the choice of scorer changes which terms count as hard. I read them as measuring different properties of a term. For RQ3, I find no reliable change: two of twelve tests are significant, one of them borderline, the effects are small ($|r| \leq 0.119$), and none passes the Bonferroni threshold.
+
+\section*{Limitations}
+\label{sec:limitations}
+
+The most important limitation is the transfer from documents to terms. The scorers are fitted on news texts of 260 words and then applied to strings of a few words, so their accuracy on OneStopEnglish does not carry over to terms. The term scores show the mismatch: S3's have a standard deviation of only 0.043 to 0.048, while 71\% to 81\% of S1's lie below 0.1 or above 0.9. A two-word string gives a model little to work with.
+
+Second, the pop-science layer is small, with 10,055 to 33,019 tokens per domain against 341,487 to 605,556 in the textbooks. A term can be missing from news simply because of this, which affects both $R(t)$ and the rate ratio. Chemistry has only 245 pop-science documents, 26 of them from 2021 on.
+
+Third, the arXiv sample depends on DataCite creation dates, which are registration dates. The sampled records up to 2021 were all created in a batch in early 2022. As a result, all sampled papers from 2022--2026 were submitted in October to December, but only 13\% to 36\% of those from 2007--2011, so RQ3 compares samples drawn differently. For astronomy, the 200 records are under 2\% of a year's papers in 18 of 20 years.
+
+Fourth, the arXiv categories for biology (biological physics) and chemistry (chemical physics) are narrower than the textbooks and Phys.org labels. The news-versus-paper check therefore partly compares different subfields, and the RQ3 results do not describe these fields as a whole.
+
+\section*{Declaration of Generative AI Use}
+
+AI tools assisted in refining the language and formatting of this report and its source code. The author is responsible for the analysis, results, and conclusions.
+
+\bibliography{references}
+
+\clearpage
+\onecolumn
+\appendix
+\setcounter{table}{0}
+\renewcommand{\thetable}{A\arabic{table}}
+\section{Penalty selection for S2}
+\label{app:penalty}
+
+\begin{table}[H]
+\centering
+\small
+\input{tables/penalty.tex}
+\caption{Ridge penalty for S2 on the validation split, with texts cut to 260 words. Mean $\pm$ standard deviation of exact ordering over the ten article-grouped splits, and the number of splits in which each penalty gave the best validation ordering (ties broken by the mean of the two adjacent-level accuracies, intermediate above elementary and advanced above intermediate; all model selection uses this rule). S2 uses $\alpha = 0.3$. The three means differ by less than one point.}
+\label{tab:penalty}
+\end{table}
+
+\end{document}

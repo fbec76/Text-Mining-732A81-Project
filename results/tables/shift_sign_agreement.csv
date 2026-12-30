@@ -1,0 +1,5 @@
+domain,sign A,sign B,sign C,p<0.05 A,p<0.05 B,p<0.05 C,all three agree on sign,all three significant
+astronomy,-,+,+,False,False,False,False,False
+biology,+,-,+,False,False,False,False,False
+chemistry,+,-,+,True,False,False,False,False
+physics,+,+,+,False,False,True,True,False

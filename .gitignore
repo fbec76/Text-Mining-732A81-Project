@@ -1,0 +1,15 @@
+data
+
+# LaTeX
+*.aux
+*.bbl
+*.blg
+*.brf
+*.fls
+*.fdb_latexmk
+*.log
+*.out
+*.synctex.gz
+.venv/
+
+__pycache__

@@ -1,0 +1,121 @@
+topic,scorer,rank,easiest,hardest
+astronomy,A,1,new york,instabilities
+astronomy,A,2,sea,polarization
+astronomy,A,3,key step,reionization
+astronomy,A,4,far side,coefficient
+astronomy,A,5,air,convergence
+astronomy,A,6,one year,thermodynamics
+astronomy,A,7,mix,overdensity
+astronomy,A,8,one day,kinematics
+astronomy,A,9,own milky way,quadrupole
+astronomy,A,10,red,bispectrum
+astronomy,B,1,very massive star,gravitational potential
+astronomy,B,2,water,point sources
+astronomy,B,3,most important discoveries,quark matter
+astronomy,B,4,large cloud,scalar field
+astronomy,B,5,large part,equivalent width
+astronomy,B,6,spacecraft,nuclear matter
+astronomy,B,7,smaller planets,leading order
+astronomy,B,8,large asteroid,matter power spectrum
+astronomy,B,9,fear,data release
+astronomy,B,10,travel,field equations
+astronomy,C,1,earth-moon system,weak lensing
+astronomy,C,2,four astronauts,small scales
+astronomy,C,3,three astronauts,shear
+astronomy,C,4,earth-like planets,bispectrum
+astronomy,C,5,water ice,overdensity
+astronomy,C,6,space travel,galaxy bias
+astronomy,C,7,songs,halo mass
+astronomy,C,8,pluto,higgs mass
+astronomy,C,9,methane,primordial non-gaussianity
+astronomy,C,10,carbon dioxide,systematic uncertainties
+biology,A,1,ban,hydrodynamics
+biology,A,2,flu,fluorescence
+biology,A,3,war,polarization
+biology,A,4,sea,nonlinearity
+biology,A,5,sea ice,nanoparticles
+biology,A,6,one day,homochirality
+biology,A,7,one way,dimensionality
+biology,A,8,old age,reorientation
+biology,A,9,ice,microswimmers
+biology,A,10,cut,subdiffusion
+biology,B,1,warming,active matter
+biology,B,2,less time,social networks
+biology,B,3,new report,initial conditions
+biology,B,4,friend,single molecules
+biology,B,5,plants,biological cells
+biology,B,6,stop,surface charge
+biology,B,7,large area,ornstein-uhlenbeck process
+biology,B,8,main cause,magnetic fields
+biology,B,9,fear,stochastic model
+biology,B,10,old age,molecular system
+biology,C,1,apples,microswimmers
+biology,C,2,panama,unfolding
+biology,C,3,new drugs,robustness
+biology,C,4,medical school,self-propelled particles
+biology,C,5,food poisoning,manifestation
+biology,C,6,rice,self-assembly
+biology,C,7,soybeans,confocal microscopy
+biology,C,8,metabolic rates,coarse-grained model
+biology,C,9,forest fires,fluorescence microscopy
+biology,C,10,carbon dioxide,theoretical framework
+chemistry,A,1,ni,fluctuations
+chemistry,A,2,ti,excitation
+chemistry,A,3,car,convergence
+chemistry,A,4,sea,propagation
+chemistry,A,5,gel,fragmentation
+chemistry,A,6,lab,dissipation
+chemistry,A,7,ton,observables
+chemistry,A,8,sky,decoherence
+chemistry,A,9,age,deformation
+chemistry,A,10,oil,applicability
+chemistry,B,1,help,basis set
+chemistry,B,2,medicine,potential energy surfaces
+chemistry,B,3,different ways,model system
+chemistry,B,4,plants,quantum system
+chemistry,B,5,large quantities,initial conditions
+chemistry,B,6,person,implementation
+chemistry,B,7,animals,perturbation theory
+chemistry,B,8,new light,potential curves
+chemistry,B,9,secrets,active space
+chemistry,B,10,more energy,neural networks
+chemistry,C,1,drinking water,ensemble
+chemistry,C,2,cell phones,coherence
+chemistry,C,3,drugs,perturbation theory
+chemistry,C,4,certain molecules,molecular beam
+chemistry,C,5,antibiotics,quantum dots
+chemistry,C,6,acid rain,excitons
+chemistry,C,7,natural gas,fragmentation
+chemistry,C,8,pollution,conformers
+chemistry,C,9,electrochemical reactions,vicinity
+chemistry,C,10,gasoline,scaling
+physics,A,1,TV,hamiltonians
+physics,A,2,oil,decoherence
+physics,A,3,sun,singularity
+physics,A,4,one day,coherence
+physics,A,5,ice,eigenvalues
+physics,A,6,age,spacetime
+physics,A,7,lab,robustness
+physics,A,8,eye,formalism
+physics,A,9,cup,entanglement entropy
+physics,A,10,one end,quantification
+physics,B,1,same thing,freedom
+physics,B,2,police,scalar field
+physics,B,3,common use,quantum field theory
+physics,B,4,help,spin system
+physics,B,5,clever use,two-level system
+physics,B,6,most common use,fermi surface
+physics,B,7,sun,previous studies
+physics,B,8,water,kinetic terms
+physics,B,9,nearly all,tensor networks
+physics,B,10,same energy,theoretical model
+physics,C,1,car battery,deposition
+physics,C,2,cell phones,robustness
+physics,C,3,drugs,bias
+physics,C,4,electrical energy,integrated luminosity
+physics,C,5,complex problems,fidelity
+physics,C,6,kinetic energy,edge states
+physics,C,7,electrical current,regime
+physics,C,8,atomic nucleus,coherence
+physics,C,9,nuclear bombs,spin-orbit coupling
+physics,C,10,chemical reactions,physical interpretation

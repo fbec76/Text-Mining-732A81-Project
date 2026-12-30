@@ -1,0 +1,17 @@
+protocol,technique,transfers,chosen_config,exact_order,exact_sd,int_above_ele,adv_above_int,adv_above_int_sd,adv_above_ele,accuracy,macro_f1
+equal,"TF-IDF + logistic regression (Labs 1, 2, 4)",partly,C=0.1,0.918,0.045,0.976,0.939,0.043,0.995,0.639,0.593
+equal,TF-IDF + ridge on level,partly,alpha=0.3,0.918,0.05,0.976,0.939,0.048,0.995,,
+equal,counts + multinomial NB (Lab 2),partly,alpha=1.0,0.887,0.033,0.976,0.908,0.038,0.995,0.639,0.618
+equal,"frozen MiniLM + ridge on level (Labs 1, 4)",untested,alpha=1.0,0.834,0.048,0.926,0.905,0.058,0.984,,
+equal,"frozen MiniLM + logistic regression (Labs 1, 4)",untested,C=1.0,0.826,0.045,0.916,0.905,0.045,0.987,0.499,0.481
+equal,"reference: sentence length, ordered logit",no,sentence length,0.766,0.066,0.884,0.866,0.047,0.961,,
+equal,"word-level features, ordered logit",yes,length+rare@3.5,0.632,0.097,0.8,0.811,0.058,0.895,,
+equal,chance: random scores,n/a,uniform,0.158,0.067,0.508,0.479,0.069,0.455,,
+full,TF-IDF + ridge on level,partly,alpha=0.3,0.997,0.008,0.997,0.997,0.008,0.997,,
+full,"TF-IDF + logistic regression (Labs 1, 2, 4)",partly,C=0.1,0.989,0.018,0.995,0.992,0.018,0.997,0.711,0.649
+full,counts + multinomial NB (Lab 2),partly,alpha=1.0,0.947,0.039,0.974,0.971,0.038,0.997,0.705,0.687
+full,"reference: sentence length, ordered logit",no,sentence length,0.939,0.025,0.966,0.971,0.023,0.987,,
+full,"frozen MiniLM + logistic regression (Labs 1, 4)",untested,C=0.1,0.913,0.035,0.968,0.945,0.029,0.987,0.522,0.506
+full,"frozen MiniLM + ridge on level (Labs 1, 4)",untested,alpha=1.0,0.897,0.034,0.961,0.934,0.031,0.989,,
+full,"word-level features, ordered logit",yes,length,0.768,0.057,0.845,0.903,0.061,0.947,,
+full,chance: random scores,n/a,uniform,0.158,0.067,0.508,0.479,0.069,0.455,,
